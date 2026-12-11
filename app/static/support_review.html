@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>客服回复审核</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #dfe4ea;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #1677ff;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .topbar strong {
+      color: var(--text);
+      font-size: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0 0 8px 0;
+    }
+    h3 {
+      font-size: 14px;
+      margin: 14px 0 6px 0;
+      color: var(--muted);
+    }
+    .status-banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .status-banner:empty { display: none; }
+    .meta {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 8px 0;
+    }
+    pre.box {
+      margin: 0;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    label {
+      display: block;
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      resize: vertical;
+      background: #fff;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 6px 0 0 0;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fff;
+      color: var(--text);
+      flex: 1 1 140px;
+    }
+    button.primary {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    button.secondary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.danger {
+      background: #fff;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <strong>客服工单 · 微信端审核</strong>
+      <span>SX14 / SX18</span>
+    </div>
+    <div class="card">
+      <h1 id="title">正在读取审核稿…</h1>
+      <div id="message" class="status-banner" role="status"></div>
+      <section id="review" hidden>
+        <p id="meta" class="meta"></p>
+        <h3>玩家问题</h3>
+        <pre id="source" class="box"></pre>
+        <h3>审核原因</h3>
+        <pre id="reasons" class="box"></pre>
+        <h3>奖励 / 补偿</h3>
+        <pre id="compensation" class="box"></pre>
+
+        <label for="reply">完整客服回复（可修改）</label>
+        <textarea id="reply" rows="8"></textarea>
+        <div class="actions">
+          <button id="save" class="secondary" type="button">保存修改，重新审核</button>
+        </div>
+        <p class="hint">保存修改后，旧稿和旧审核链接将失效；请核对新稿后再点击审核通过。</p>
+
+        <label for="reason">打回意见（退回时必填）</label>
+        <textarea id="reason" rows="3" placeholder="请说明需要项目修改或补充的内容"></textarea>
+
+        <div class="actions">
+          <button id="approve" class="primary" type="button">审核通过</button>
+          <button id="reject" class="danger" type="button">带意见打回项目</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="/support-review/app.js" defer></script>
+</body>
+</html>

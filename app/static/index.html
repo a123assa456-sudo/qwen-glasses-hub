@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>千问眼镜助手</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body data-theme="light">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <rect x="2" y="9" width="12" height="10" rx="3" stroke="currentColor" stroke-width="2.4"/>
+            <rect x="18" y="9" width="12" height="10" rx="3" stroke="currentColor" stroke-width="2.4"/>
+            <path d="M14 13.5H18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="25" cy="14" r="2" fill="#22c55e"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">千问眼镜助手</div>
+          <div class="brand-sub">G1 Pro 电脑搭档</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-page="chat">
+          <span class="nav-icon lit">💬</span>
+          <span class="nav-text">对话记录</span>
+        </button>
+        <button class="nav-item" data-page="glasses" id="navBtnGlasses">
+          <span class="nav-icon dimmed" id="navGlassesIcon">🕶️</span>
+          <span class="nav-label-col">
+            <span class="nav-text">眼镜接入</span>
+            <span class="nav-sub-status offline" id="navGlassesStatus">尚未接入</span>
+          </span>
+        </button>
+        <button class="nav-item" data-page="computer" id="navBtnComputer">
+          <span class="nav-icon dimmed" id="navComputerIcon">💻</span>
+          <span class="nav-label-col">
+            <span class="nav-text">控制电脑</span>
+            <span class="nav-sub-status offline" id="navComputerStatus">尚未接入</span>
+          </span>
+        </button>
+        <button class="nav-item" data-page="notify">
+          <span class="nav-icon lit">🔔</span>
+          <span class="nav-text">信息通知</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <span class="nav-icon lit">⚙️</span>
+          <span class="nav-text">设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-status">
+          <span class="dot green"></span>
+          <span>服务运行中</span>
+        </div>
+        <button class="btn btn-ghost btn-sm danger-text" id="btnQuitApp">退出</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-title" id="pageTitle">对话记录</div>
+        <div class="topbar-pills">
+          <span class="pill" id="pillGlasses">眼镜 尚未接入</span>
+          <span class="pill" id="pillTools">电脑 尚未接入</span>
+          <span class="pill" id="pillQQ">QQ 未登录</span>
+          <span class="pill" id="pillNotify">通知 0 开启</span>
+        </div>
+      </header>
+
+      <div class="content-scroll">
+        <!-- 1. 默认首页：对话记录 -->
+        <section class="page active chat-page" id="page-chat">
+          <div class="chat-guide-banner hidden" id="chatGuideBanner"></div>
+
+          <div class="chat-toolbar">
+            <span class="muted">这里实时展示千问眼镜发来的消息、电脑 AI 的处理进度与通知回传状态</span>
+            <div class="row-gap">
+              <button class="btn btn-ghost btn-sm" id="btnRefreshChat">🔄 刷新</button>
+              <button class="btn btn-ghost btn-sm" id="btnClearChat">🗑️ 清空记录</button>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatMessages"></div>
+
+          <div class="chat-pending-files hidden" id="chatPendingFiles"></div>
+          <div class="chat-composer">
+            <input type="file" id="chatFileInput" multiple hidden />
+            <input type="file" id="wxDirectFileInput" hidden />
+            <button class="btn btn-secondary btn-sm" id="btnChatAttach" title="附带图片或文件一起发给电脑">📎 附件</button>
+            <input type="text" id="chatInput" class="input flex-1" placeholder="在这里输入一句话直接发送给电脑测试（或戴上千问眼镜直接说话）..." />
+            <button class="btn btn-secondary btn-sm" id="btnQuickSendWeixinFile" title="直接把图片或文件发送到已绑定的微信 Bot">💚 发微信文件</button>
+            <button class="btn btn-primary" id="btnChatSend">发送</button>
+          </div>
+        </section>
+
+        <!-- 2. 眼镜接入 -->
+        <section class="page" id="page-glasses">
+          <div class="hero-card" id="glassesHeroCard">
+            <div class="hero-left">
+              <div class="glasses-avatar offline" id="glassesHeroAvatar" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+                  <rect x="6" y="22" width="22" height="18" rx="6" stroke="currentColor" stroke-width="3.2"/>
+                  <rect x="36" y="22" width="22" height="18" rx="6" stroke="currentColor" stroke-width="3.2"/>
+                  <path d="M28 29.5H36" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M6 28L12 16M58 28L52 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                </svg>
+                <span class="avatar-status-dot" id="glassesHeroDot"></span>
+              </div>
+              <div>
+                <div class="row-gap">
+                  <h2 class="hero-title">千问 AI 眼镜</h2>
+                  <span class="badge badge-gray" id="glassesStateBadge">尚未接入</span>
+                </div>
+                <p class="muted" id="glassesStateDesc">完成接入配置后，点击「测试连接」戴上眼镜说一句测试口令，即可点亮已接通状态</p>
+              </div>
+            </div>
+            <div class="row-gap">
+              <button class="btn btn-primary btn-lg" id="btnOpenConnectWizard">✨ 立即接入</button>
+              <button class="btn btn-accent btn-lg" id="btnTestConnection">📡 测试连接</button>
+              <button class="btn btn-secondary" id="btnSyncPromptsTop">🔄 同步更新技能包</button>
+              <button class="btn btn-secondary" id="btnOpenQwenPlatformTop">🌐 打开千问平台 ↗</button>
+              <button class="btn btn-ghost btn-sm hidden" id="btnResetGlasses">重置状态</button>
+            </div>
+          </div>
+
+          <div class="drift-banner hidden" id="tunnelDriftBanner">
+            <div style="flex:1;min-width:240px">
+              <strong>⚠️ 检测到本次重启后临时公网地址已变动</strong>
+              <div class="muted" style="margin-top:4px">
+                当前服务地址：<code id="driftNewUrlCode">...</code><br/>
+                ① 点「复制服务地址」→ ② 打开千问 MCP 插件页 → 点右侧「编辑」替换「服务地址」保存并「发布」→ ③ <strong>必做：打开「应用管理」点进「电脑助手」编辑器刷新一下插件版本（若有修改则点保存）</strong> → ④ 点「我已更新并发布」
+              </div>
+            </div>
+            <div class="row-gap">
+              <button class="btn btn-secondary btn-sm" id="btnDriftCopyUrl">📋 复制服务地址</button>
+              <button class="btn btn-primary btn-sm" id="btnDriftOpenMcp">🌐 打开 MCP 插件页 ↗</button>
+              <button class="btn btn-secondary btn-sm" id="btnDriftOpenSkillList">🌐 打开应用管理刷新技能 ↗</button>
+              <button class="btn btn-accent btn-sm" id="btnDriftDone">✅ 我已更新并发布</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>标准唤醒提示词（眼镜端唯一入口）</h3>
+                <p class="muted">眼镜只需要这一个默认唤醒词，听到后就会把整句原话转给电脑处理；修改后点「保存并下载同步技能包」覆盖上传千问平台即可</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <label>默认唤醒词（技能名称）
+                <input type="text" id="glassesWakeName" class="input" placeholder="例如：电脑助手（或：公司电脑）" />
+              </label>
+              <label>顺口别名（可选，逗号隔开）
+                <input type="text" id="glassesTriggerAliases" class="input" placeholder="例如：使用电脑,发给电脑" />
+              </label>
+            </div>
+            <div class="row-gap mt-12">
+              <button class="btn btn-primary" id="btnSaveSyncWakePrompt">🔄 保存并下载同步技能包 (.zip)</button>
+              <button class="btn btn-secondary" id="btnCopySkillMd">📋 复制标准提示词</button>
+              <button class="btn btn-ghost" id="btnOpenSkillDevFromCard">🌐 打开上传 Skill 页 ↗</button>
+            </div>
+            <details class="mt-12">
+              <summary class="muted link-summary">查看生成的标准 SKILL.md 内容</summary>
+              <pre class="code-box small-code mt-8" id="glassesSkillPreview"></pre>
+            </details>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="row-gap">
+                  <h3>公网连接地址模式</h3>
+                  <span class="badge badge-amber" id="tunnelModeBadge">⚡ 临时体验模式（重启会变）</span>
+                </div>
+                <p class="muted">当前服务地址：<code id="glassesCurrentEndpoint">检测中...</code>。不想每次重启电脑都去千问改地址，可切换为永久固定域名。</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <label>连接模式
+                <select id="fixedTunnelMode" class="input">
+                  <option value="quick">⚡ Cloudflare 临时体验隧道（零配置，重启后地址会变）</option>
+                  <option value="cf_named">🔒 Cloudflare 永久固定隧道（推荐：配好一次永久免维护）</option>
+                  <option value="custom">🌐 自有固定 HTTPS 域名（花生壳 / FRP / 云服务器等）</option>
+                </select>
+              </label>
+              <label id="fixedDomainWrap" class="hidden">固定公网域名（https://...）
+                <input type="text" id="fixedPublicUrl" class="input" placeholder="例如：https://glasses.yourdomain.com" />
+              </label>
+            </div>
+            <div class="mt-8 hidden" id="fixedTokenWrap">
+              <label class="small-title">Cloudflare Tunnel Token
+                <input type="password" id="fixedCfToken" class="input mt-4" placeholder="在 Cloudflare Zero Trust 创建隧道后复制 Token 粘贴至此" />
+              </label>
+            </div>
+            <div class="row-gap mt-12">
+              <button class="btn btn-primary btn-sm" id="btnSaveFixedTunnel">💾 保存并应用地址模式</button>
+              <button class="btn btn-ghost btn-sm" id="btnOpenCfZeroTrust">🌐 前往 Cloudflare 配置固定隧道 ↗</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 控制电脑 -->
+        <section class="page" id="page-computer">
+          <div class="toolbar">
+            <div>
+              <h3>选择控制电脑的 AI 工具</h3>
+              <p class="muted">至少勾选 1 个已安装的软件即可点亮「控制电脑」状态；未安装的点击「前往下载」即可安装</p>
+            </div>
+            <button class="btn btn-secondary" id="btnRedetectAll">🔄 重新检测</button>
+          </div>
+
+          <div id="toolsGrid" class="tool-grid"></div>
+
+          <div class="card compact-card">
+            <div class="row-gap" style="justify-content:space-between">
+              <div>
+                <div class="small-title">默认处理文件夹</div>
+                <div class="muted" id="defaultWorkdirText">读取中...</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnChangeDefaultDir">更改文件夹</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>收到口信后的电脑端快捷处理规则（可选）</h3>
+                <p class="muted">眼镜把原话转到电脑后生效：命中关键词时自动套用指令模板或切换工作文件夹；未命中时直接把原话交给上方勾选的 AI 工具处理</p>
+              </div>
+              <div class="row-gap">
+                <button class="btn btn-primary btn-sm" id="btnAddPrompt">➕ 添加处理规则</button>
+              </div>
+            </div>
+            <div id="promptCardsList" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- 4. 信息通知 -->
+        <section class="page" id="page-notify">
+          <div class="toolbar">
+            <div>
+              <h3>任务完成后通知我</h3>
+              <p class="muted">眼镜暂不支持直接收推送，电脑干完活后会通过你开启的方式提醒你</p>
+            </div>
+          </div>
+
+          <!-- 1. 微信官方 Bot 通知卡片（推荐） -->
+          <div class="card">
+            <div class="card-header">
+              <div class="row-gap">
+                <span class="channel-icon">💚</span>
+                <div>
+                  <div class="row-gap">
+                    <h3>微信官方 Bot 通知</h3>
+                    <span class="badge badge-green">⭐ 官方推荐</span>
+                  </div>
+                  <p class="muted">采用腾讯微信官方 iLink Bot 协议，手机微信扫码即可接收任务结果（合规无封号风险）</p>
+                </div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="wxOfficialEnabled" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="qq-bar" id="wxOfficialProfile">
+              <div class="muted">正在检查微信官方 Bot 状态...</div>
+            </div>
+
+            <div class="row-gap mt-12">
+              <button class="btn btn-primary" id="btnWxOfficialLogin">📷 微信扫码接入</button>
+              <button class="btn btn-secondary" id="btnWxOfficialTest">📨 发一条测试</button>
+              <button class="btn btn-secondary" id="btnWxOfficialSendFile">📎 发图片/文件到微信</button>
+              <button class="btn btn-ghost btn-sm danger-text hidden" id="btnWxOfficialLogout">退出绑定</button>
+            </div>
+
+            <div id="wxOfficialQrBox" class="qq-qr-box hidden">
+              <img id="wxOfficialQrImg" alt="微信官方 Bot 扫码二维码" />
+              <div class="muted" id="wxOfficialQrTip">请打开手机微信「扫一扫」扫描上方二维码确认绑定</div>
+            </div>
+          </div>
+
+          <!-- 2. 企业微信群机器人（独立拆分） -->
+          <div class="card">
+            <div class="card-header">
+              <div class="row-gap">
+                <span class="channel-icon">💼</span>
+                <div>
+                  <h3>企业微信群机器人</h3>
+                  <p class="muted">官方 Webhook 接口，支持在企业微信工作群实时播报任务结果</p>
+                </div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="wecomEnabled" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <label class="small-title">企业微信机器人 Webhook 地址
+              <input type="text" id="wecomWebhookUrl" class="input mt-4" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." />
+            </label>
+            <div class="row-gap mt-12">
+              <button class="btn btn-primary btn-sm" id="btnSaveWecom">保存企业微信设置</button>
+              <button class="btn btn-secondary btn-sm" id="btnTestWecom">📨 发一条测试</button>
+              <button class="btn btn-ghost btn-sm" id="btnOpenWecomDoc">🌐 查看官方开通指引 ↗</button>
+            </div>
+          </div>
+
+          <!-- 3. QQ 通知卡片（含非官方风险提醒） -->
+          <div class="card">
+            <div class="card-header">
+              <div class="row-gap">
+                <span class="channel-icon">💬</span>
+                <div>
+                  <h3>QQ 通知</h3>
+                  <p class="muted">通过本地协议客户端扫码登录后推送给本人、好友或 QQ 群</p>
+                </div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="qqNotifierEnabled" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="wiz-callout-warn" style="margin-top:0;margin-bottom:12px">
+              ⚠️ <strong>非官方登录方式提示：</strong>QQ 推送依赖第三方协议内核（非腾讯官方 Bot 接口），存在风控或临时冻结风险，<strong>建议使用「QQ 小号」扫码登录，再选择给您的「QQ 大号」推送通知</strong>。日常主用建议优先使用上方「💚 微信官方 Bot」。
+            </div>
+
+            <div class="qq-bar" id="qqProfilePanel">
+              <div class="muted">正在检查 QQ 状态...</div>
+            </div>
+
+            <div class="row-gap mt-12">
+              <button class="btn btn-primary" id="btnQQQuickLogin">📷 扫码登录 QQ</button>
+              <button class="btn btn-secondary hidden" id="btnOpenQQTargetPicker">👥 选择通知的 QQ</button>
+              <button class="btn btn-secondary" id="btnTestQQSend">📨 发一条测试</button>
+              <button class="btn btn-ghost btn-sm danger-text hidden" id="btnStopQQ">退出登录 / 停止</button>
+            </div>
+
+            <div id="qqQrBox" class="qq-qr-box hidden">
+              <img id="qqQrImg" alt="QQ 扫码登录二维码" />
+              <div class="muted" id="qqQrTip">请用手机 QQ「扫一扫」扫描二维码并确认登录</div>
+            </div>
+
+            <div id="qqTargetSummary" class="mt-12 hidden">
+              <div class="small-title">当前将通知这些 QQ：</div>
+              <div id="qqSelectedChips" class="chips-wrap"></div>
+            </div>
+
+            <div id="qqPickerPanel" class="mt-12 hidden">
+              <div class="card-subpanel">
+                <div class="row-gap" style="justify-content:space-between">
+                  <label class="switch-row inline-switch">
+                    <input type="checkbox" id="qqNotifySelf" />
+                    <span>同时发给当前登录的本人 QQ</span>
+                  </label>
+                  <button class="btn btn-secondary btn-sm" id="btnFetchContacts">🔄 刷新好友与群</button>
+                </div>
+                <div class="row-gap mt-8">
+                  <input type="text" id="qqManualId" class="input flex-1" placeholder="也可以直接输入 QQ 号或群号" />
+                  <select id="qqManualType" class="input" style="width:110px">
+                    <option value="user">好友 QQ</option>
+                    <option value="group">QQ 群</option>
+                  </select>
+                  <button class="btn btn-secondary btn-sm" id="btnAddManualQQ">添加</button>
+                </div>
+                <input type="text" id="qqContactSearch" class="input mt-8" placeholder="🔍 搜索好友昵称、QQ 号或群名称..." />
+                <div id="qqContactList" class="contact-picker-list">
+                  <div class="muted">点击「刷新好友与群」后即可在此直接勾选</div>
+                </div>
+              </div>
+            </div>
+
+            <details class="mt-12">
+              <summary class="muted link-summary">高级连接选项（一般无需修改）</summary>
+              <div class="form-grid mt-8">
+                <label>QQ 运行方式
+                  <select id="qqMode" class="input">
+                    <option value="napcat_managed">内置 QQ 登录（依托本机 QQ）</option>
+                    <option value="lagrange_managed">轻量无客户端登录（Lagrange）</option>
+                    <option value="onebot_external">连接外部已运行的 OneBot 11</option>
+                  </select>
+                </label>
+                <label>本机 QQ 路径
+                  <div class="row-gap">
+                    <input type="text" id="qqntPath" class="input flex-1" />
+                    <button class="btn btn-secondary btn-sm" id="btnBrowseQQNT">浏览</button>
+                  </div>
+                </label>
+                <label>内核目录
+                  <div class="row-gap">
+                    <input type="text" id="qqRuntimeDir" class="input flex-1" />
+                    <button class="btn btn-secondary btn-sm" id="btnBrowseQQDir">选择</button>
+                  </div>
+                </label>
+                <label>OneBot 端口与密钥
+                  <div class="row-gap">
+                    <input type="number" id="qqOnebotPort" class="input" style="width:90px" />
+                    <input type="text" id="qqOnebotToken" class="input flex-1" placeholder="Token（可留空）" />
+                  </div>
+                </label>
+              </div>
+              <div class="row-gap mt-8" style="justify-content:space-between">
+                <div class="row-gap">
+                  <label class="switch-row inline-switch">
+                    <input type="checkbox" id="qqAutoStart" />
+                    <span>软件打开时自动启动 QQ 服务</span>
+                  </label>
+                  <button class="tiny-link" id="btnOpenNapcatPage">前往 NapCat 下载页 ↗</button>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btnQQSaveCfg">保存 QQ 高级设置</button>
+              </div>
+            </details>
+          </div>
+
+          <!-- 电脑桌面弹窗 & 眼镜预留 -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header" style="margin-bottom:4px">
+                <div class="row-gap">
+                  <span class="channel-icon">🖥️</span>
+                  <div>
+                    <h3>电脑桌面提醒</h3>
+                    <p class="muted">任务完成时在电脑右下角弹窗提示</p>
+                  </div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toastEnabled" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="row-end">
+                <button class="btn btn-secondary btn-sm" id="btnTestToast">发一条测试</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header" style="margin-bottom:4px">
+                <div class="row-gap">
+                  <span class="channel-icon">🕶️</span>
+                  <div>
+                    <h3>千问眼镜主动通知</h3>
+                    <p class="muted">官方暂未开放主动推送接口，已预留支持</p>
+                  </div>
+                </div>
+                <span class="badge badge-gray">预留中</span>
+              </div>
+              <details class="mt-8">
+                <summary class="muted link-summary">填写自定义眼镜推送回调（进阶）</summary>
+                <div class="mt-8 list-stack">
+                  <input type="text" id="glassesCbUrl" class="input" placeholder="回调 URL（https://...）" />
+                  <div class="row-gap">
+                    <label class="switch-row inline-switch"><input type="checkbox" id="glassesCbEnabled" />启用预留接口</label>
+                    <button class="btn btn-secondary btn-sm" id="btnSaveGlassesCb">保存</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- 更多通知方式 -->
+          <details class="card">
+            <summary class="small-title" style="cursor:pointer">更多通知方式（钉钉、飞书、第三方微信推送 PushPlus/Server酱、自定义 Webhook）</summary>
+            <div class="mt-12 list-stack" id="moreNotifiersBox"></div>
+            <div class="row-end">
+              <button class="btn btn-primary btn-sm" id="btnSaveMoreNotifiers">保存以上通知设置</button>
+            </div>
+          </details>
+        </section>
+
+        <!-- 5. 设置（含日志查看） -->
+        <section class="page" id="page-settings">
+          <div class="subtabs">
+            <button class="tab-btn active" data-settab="general">常规设置</button>
+            <button class="tab-btn" data-settab="logs">任务与日志</button>
+            <button class="tab-btn" data-settab="advanced">高级选项</button>
+          </div>
+
+          <!-- 常规设置 -->
+          <div class="set-panel active" id="settab-general">
+            <div class="card">
+              <h3>使用习惯与外观</h3>
+              <label class="switch-row">
+                <input type="checkbox" id="setAutostart" />
+                <span>电脑开机时自动启动（静默隐藏到右下角托盘）</span>
+              </label>
+              <label class="switch-row">
+                <input type="checkbox" id="setAutoOpen" />
+                <span>双击打开软件时自动显示主窗口</span>
+              </label>
+              <div class="row-gap mt-12">
+                <span>界面外观：</span>
+                <button class="btn btn-secondary btn-sm" id="btnToggleTheme">🌙 切换浅色 / 深色模式</button>
+              </div>
+              <label class="small-title mt-12 block">眼镜收到指令时的默认语音回执话术
+                <input type="text" id="setAckTpl" class="input mt-4" />
+              </label>
+              <div class="row-end">
+                <button class="btn btn-primary btn-sm" id="btnSaveGeneral">💾 保存设置</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>分享给其他千问眼镜用户</h3>
+              <p class="muted">导出时会自动去除你的个人密钥和通知账号，朋友导入后可直接上手</p>
+              <div class="row-gap mt-12">
+                <button class="btn btn-primary btn-sm" id="btnExportTemplate">📤 导出分享模板</button>
+                <label class="btn btn-secondary btn-sm file-btn">
+                  📥 导入配置文件
+                  <input type="file" id="inputImportConfig" accept=".json" hidden />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 任务与日志 -->
+          <div class="set-panel" id="settab-logs">
+            <div class="row-gap" style="justify-content:space-between">
+              <div class="tab-group">
+                <button class="tab-btn active" data-logkind="tasks">任务处理记录</button>
+                <button class="tab-btn" data-logkind="detect">软件检测日志</button>
+                <button class="tab-btn" data-logkind="runtime">系统运行日志</button>
+                <button class="tab-btn" data-logkind="qq">QQ 客户端日志</button>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnRefreshLogsPanel">🔄 刷新</button>
+            </div>
+
+            <div id="logPanelTasks" class="tasks-split mt-12">
+              <div class="card tasks-list-card">
+                <div id="tasksTimeline" class="list-stack"></div>
+              </div>
+              <div class="card task-detail-card">
+                <div id="taskDetailEmpty" class="muted">点击左侧任意一条任务，可查看详细处理结果与通知回执</div>
+                <div id="taskDetailBody" class="hidden"></div>
+              </div>
+            </div>
+
+            <div id="logPanelText" class="card hidden mt-12">
+              <pre id="systemLogViewer" class="terminal-box" style="max-height:460px"></pre>
+            </div>
+          </div>
+
+          <!-- 高级选项 -->
+          <div class="set-panel" id="settab-advanced">
+            <div class="card">
+              <h3>触发与执行策略</h3>
+              <label class="switch-row">
+                <input type="checkbox" id="advStrictMode" />
+                <span><strong>严格防误唤醒</strong>（只有说出“触发提示词”列表里的词时才让电脑工作）</span>
+              </label>
+              <label class="small-title mt-12 block">同时勾选多个 AI 工具时
+                <select id="advMultiMode" class="input mt-4" style="max-width:320px">
+                  <option value="parallel">同时一起处理（速度更快）</option>
+                  <option value="sequential">一个接一个处理（更省资源）</option>
+                </select>
+              </label>
+              <div class="row-end">
+                <button class="btn btn-primary btn-sm" id="btnSaveAdvRouting">保存策略</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>网络端口、密钥与自定义域名</h3>
+              <div class="form-grid">
+                <label>网关监听范围
+                  <select id="setGwHost" class="input">
+                    <option value="127.0.0.1">仅本机（配合自动隧道推荐）</option>
+                    <option value="0.0.0.0">局域网可访问</option>
+                  </select>
+                </label>
+                <label>网关端口 / 界面端口
+                  <div class="row-gap">
+                    <input type="number" id="setGwPort" class="input" />
+                    <input type="number" id="setUiPort" class="input" />
+                  </div>
+                </label>
+                <label>接入密钥 (Token)
+                  <div class="row-gap">
+                    <input type="text" id="setApiToken" class="input flex-1" />
+                    <button class="btn btn-ghost btn-sm" id="btnRotateToken">重置</button>
+                  </div>
+                </label>
+                <label>自定义公网域名（如用 FRP/花生壳）
+                  <input type="text" id="advCustomPublicUrl" class="input" placeholder="留空则使用自动隧道" />
+                </label>
+              </div>
+              <label class="switch-row mt-8">
+                <input type="checkbox" id="setAuthEnabled" />
+                <span>开启密钥验证（推荐保持开启）</span>
+              </label>
+              <div class="row-end">
+                <button class="btn btn-primary btn-sm" id="btnSaveAdvServer">保存网络设置</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>阿里 Qwen Code 百炼密钥 & 添加自定义工具</h3>
+              <div class="row-gap">
+                <input type="password" id="advQwenKey" class="input flex-1" placeholder="阿里云百炼 API Key（sk-...，使用阿里 Qwen Code 时可选填）" />
+                <button class="btn btn-secondary btn-sm" id="btnSaveQwenKey">保存密钥</button>
+                <button class="btn btn-ghost btn-sm" id="btnOpenBailianKey">🌐 前往获取百炼 Key ↗</button>
+              </div>
+              <hr class="divider" />
+              <div class="form-grid">
+                <label>自定义工具名称<input type="text" id="newCliName" class="input" placeholder="例如：Claude Code" /></label>
+                <label>程序路径
+                  <div class="row-gap">
+                    <input type="text" id="newCliPath" class="input flex-1" />
+                    <button class="btn btn-secondary btn-sm" id="btnBrowseNewCli">浏览</button>
+                  </div>
+                </label>
+                <label>运行参数模板<input type="text" id="newCliTpl" class="input" value="-p {prompt}" /></label>
+                <label>简介<input type="text" id="newCliDesc" class="input" /></label>
+              </div>
+              <div class="row-end">
+                <button class="btn btn-secondary btn-sm" id="btnSaveCustom">➕ 添加自定义工具</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 弹出式：千问 AI 眼镜真实接入向导弹窗 -->
+  <div class="modal-backdrop hidden" id="connectModal">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>接入千问 AI 眼镜（device.qianwen.com）</h3>
+          <p class="muted">按真实平台步骤 4 步即可打通，点击按钮会自动打开对应网页并复制配置</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnCloseConnectModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="auto-progress-box" id="wizAutoStatus">⏳ 正在自动打通电脑公网连接通道...</div>
+
+        <div class="wizard-steps">
+          <div class="wiz-step">
+            <div class="wiz-num">1</div>
+            <div class="wiz-content">
+              <strong>绑定你的千问眼镜，并打开「开发者模式」</strong>
+              <p class="muted">首次使用需在「设备管理」用手机「千问 AI 穿戴 App → 我的 → 扫码」或一键绑定眼镜，并打开设备右侧的开发者模式开关。</p>
+              <div class="row-gap mt-8">
+                <button class="btn btn-primary btn-sm" id="btnWizOpenDeviceManage">🌐 打开设备管理（扫码绑定）↗</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wiz-step">
+            <div class="wiz-num">2</div>
+            <div class="wiz-content">
+              <strong>导入电脑 MCP 插件（JSON 导入）</strong>
+              <p class="muted">打开「MCP 插件」页 → 点击右上角「JSON 导入」→ 粘贴下面复制的内容并保存。</p>
+              <div class="wiz-callout-warn">
+                ⚠️ <strong>必做：</strong>导入后点击插件右侧「调试」（不用填任何参数，直接点调试即可看到“连接正常”），然后<strong>务必点击「发布」</strong>，确认状态变为<strong>「已发布」</strong>（草稿状态无法被眼镜调用）。
+              </div>
+              <div class="row-gap mt-8">
+                <button class="btn btn-primary btn-sm" id="btnCopyMcpJson">📋 一键复制 MCP 导入 JSON</button>
+                <button class="btn btn-secondary btn-sm" id="btnWizOpenMcpPlugin">🌐 打开 MCP 插件页 ↗</button>
+              </div>
+              <pre class="code-box small-code mt-8" id="wizMcpJsonPreview"></pre>
+            </div>
+          </div>
+
+          <div class="wiz-step">
+            <div class="wiz-num">3</div>
+            <div class="wiz-content">
+              <strong>上传技能压缩包（已自动写入你的默认唤醒词）</strong>
+              <p class="muted">打开「创建应用」→ 点击右侧「上传 Skill」→ 选中刚下载的 <code>qwen-pc-assistant.zip</code>（以后修改默认唤醒词重新上传勾选「同标识覆盖」即可）。</p>
+              <div class="row-gap mt-8">
+                <a class="btn btn-primary btn-sm" id="btnDownloadSkillZip" href="/api/wizard/skill-package.zip" download="qwen-pc-assistant.zip">⬇️ 下载技能包 (.zip)</a>
+                <button class="btn btn-secondary btn-sm" id="btnWizOpenSkillDev">🌐 打开上传 Skill 页 ↗</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wiz-step">
+            <div class="wiz-num">4</div>
+            <div class="wiz-content">
+              <strong>关联工具并安装到你的眼镜，然后测试连接</strong>
+              <p class="muted">进入刚上传的「电脑助手」（或你自定义的唤醒词）编辑器，关联工具后安装到设备。完成后回到本软件点击「📡 测试连接」。</p>
+              <div class="wiz-callout-warn">
+                ⚠️ <strong>最容易漏的一步：</strong>上传压缩包不会自动绑定插件！进入编辑器后，必须点击工具栏「工具」插入 <code>dispatch_cli_task</code>，肉眼确认顶部从<strong>「暂未使用插件」</strong>变成<strong>「已使用插件 1」</strong>，再点保存和「真机测试 → 安装到设备」。
+              </div>
+              <div class="row-gap mt-8">
+                <button class="btn btn-secondary btn-sm" id="btnWizOpenSkillList">🌐 打开应用管理 ↗</button>
+                <button class="btn btn-ghost btn-sm" id="btnWizOpenDeviceLog">🌐 查看真机调试日志 ↗</button>
+                <button class="btn btn-accent btn-sm" id="btnWizGoTestConn">📡 去测试连接 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="mt-12">
+          <summary class="muted link-summary">更多备选格式（SSE MCP / API Markdown 文档 / 提示词原文）</summary>
+          <div class="info-box mt-8" id="wizAdvancedEndpoints"></div>
+          <div class="row-gap mt-8">
+            <button class="btn btn-secondary btn-sm" id="btnCopyMcpSseJson">📋 复制 SSE 版 MCP JSON</button>
+            <a class="btn btn-secondary btn-sm" href="/api/wizard/api-doc.md" download="qwen-pc-api-doc.md">⬇️ 下载 API 插件 Markdown</a>
+            <button class="btn btn-ghost btn-sm" id="btnWizOpenApiPlugin">🌐 打开 API 插件页 ↗</button>
+          </div>
+          <pre class="code-box small-code mt-8" id="wizSystemPrompt"></pre>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹出式：眼镜语音测试连接引导弹窗 -->
+  <div class="modal-backdrop hidden" id="testConnectModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>测试千问眼镜连接</h3>
+          <p class="muted">戴上你的千问眼镜，按下方提示说一句指定口令来检测是否接通</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnCloseTestModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="test-stage-box" id="testStageBox">
+          <div class="radar-ring" id="testRadarRing"><span>🕶️</span></div>
+          <div class="test-stage-title" id="testStageTitle">正在等待眼镜语音信号...</div>
+          <div class="test-phrase-card" id="testPhraseCard">
+            <div class="muted">请对着千问眼镜清晰说出：</div>
+            <div class="test-phrase-text" id="testPhraseText">电脑助手，测试连接 ...</div>
+          </div>
+          <div class="wiz-callout-warn hidden mt-8" id="testDriftWarn" style="text-align:left">
+            ⚠️ <strong>检测到公网地址刚发生了变化！</strong>修改并发布 MCP 插件后，<strong>务必顺手点进「应用管理 → 电脑助手」编辑器刷新一下插件版本</strong>，再说测试口令：<br/>
+            新地址：<code id="testDriftUrlCode"></code>
+            <div class="row-gap mt-8">
+              <button class="btn btn-secondary btn-sm" id="btnTestDriftCopyUrl">📋 复制新地址</button>
+              <button class="btn btn-primary btn-sm" id="btnTestDriftOpenMcp">🌐 打开 MCP 插件页 ↗</button>
+              <button class="btn btn-secondary btn-sm" id="btnTestDriftOpenSkillList">🌐 打开应用管理 ↗</button>
+              <button class="btn btn-accent btn-sm" id="btnTestDriftDone">✅ 已修改并发布</button>
+            </div>
+          </div>
+          <div class="muted mt-8" id="testCountdownText">剩余等待时间：120 秒</div>
+          <div class="info-box hidden mt-12" id="testResultBox"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary hidden" id="btnRetryConnTest">🔄 重新测试</button>
+        <button class="btn btn-primary hidden" id="btnDoneGoChat">💬 前往对话界面</button>
+        <button class="btn btn-ghost" id="btnCancelConnTest">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹出式：添加/编辑电脑端快捷处理规则弹窗 -->
+  <div class="modal-backdrop hidden" id="promptModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="promptModalTitle">添加电脑端处理规则</h3>
+        <button class="btn btn-ghost btn-sm" id="btnClosePromptModal">✕</button>
+      </div>
+      <div class="modal-body list-stack">
+        <label class="small-title">口信中包含这些词时生效（多个词用逗号隔开）
+          <input type="text" id="pmKeywords" class="input mt-4" placeholder="例如：帮我检查代码,看看项目问题" />
+        </label>
+        <label class="small-title">规则名称
+          <input type="text" id="pmName" class="input mt-4" placeholder="例如：检查项目代码" />
+        </label>
+        <label class="small-title">电脑端执行指令模板（{instruction} 代表收到的口信）
+          <textarea id="pmPrompt" class="input mt-4" rows="3" placeholder="例如：请帮我检查当前项目里的错误并汇总中文结果：\n{instruction}"></textarea>
+        </label>
+        <details>
+          <summary class="muted link-summary">可选：指定专用文件夹或匹配方式</summary>
+          <div class="mt-8 list-stack">
+            <div class="row-gap">
+              <input type="text" id="pmWorkdir" class="input flex-1" placeholder="留空则使用默认文件夹" />
+              <button class="btn btn-secondary btn-sm" id="btnBrowsePmDir">选择</button>
+            </div>
+            <select id="pmMatchType" class="input">
+              <option value="contains">包含这句话就触发（推荐）</option>
+              <option value="prefix">必须以这句话开头才触发</option>
+            </select>
+          </div>
+        </details>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnCancelPrompt">取消</button>
+        <button class="btn btn-primary" id="btnSavePrompt">保存并生效</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹出式：图片预览灯箱 -->
+  <div class="modal-backdrop hidden" id="imageLightboxModal">
+    <div class="lightbox-card">
+      <div class="lightbox-header">
+        <strong id="lightboxTitle">图片预览</strong>
+        <div class="row-gap">
+          <a class="btn btn-secondary btn-sm" id="lightboxDownloadLink" href="#" download>⬇️ 下载</a>
+          <button class="btn btn-secondary btn-sm" id="btnLightboxSendWx">💚 发送到微信</button>
+          <button class="btn btn-ghost btn-sm" id="btnCloseLightbox">✕</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="预览图片" />
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
